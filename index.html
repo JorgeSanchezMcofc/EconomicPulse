@@ -973,7 +973,6 @@ footer {
 // ==========================================
 // CONFIGURATION
 // ==========================================
-var ANTHROPIC_API_KEY = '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';
 
 var liveData = {};
 var charts = {};
@@ -1331,9 +1330,9 @@ async function runAIForecast(key,btn){
   var m1=nextMonthKey(m.month),m2=nextMonthKey(m1),m3=nextMonthKey(m2);
 
   try{
-    var resp=await fetch('https://api.anthropic.com/v1/messages',{
-      method:'POST',
-      headers:{'Content-Type':'application/json','x-api-key':ANTHROPIC_API_KEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    var resp=await fetch('/api/forecast',{
+       method:'POST',
+      headers:{'Content-Type':'application/json'},
       body:JSON.stringify({
         model:'claude-sonnet-4-20250514',max_tokens:500,
         messages:[{role:'user',content:`You are an economic data analyst for McAllen, Texas border region. Analyze this indicator and provide a 3-month forecast.
