@@ -1345,7 +1345,8 @@ Last 12 months: ${ttmSummary}
 Sector seasonality: ${si.peaks?'Peaks '+si.peaks.join('/')+', Lows '+si.lows.join('/')+'. '+si.note:'No pattern data'}
 
 Respond ONLY in this exact JSON format, no other text:
-{"summary":"2-3 sentence factual analysis of what the data pattern shows","months":[{"label":"${m1}","value":"${m.fmt==='$'?'$':''}XXXX","change":"+X.X%"},{"label":"${m2}","value":"${m.fmt==='$'?'$':''}XXXX","change":"+X.X%"},{"label":"${m3}","value":"${m.fmt==='$'?'$':''}XXXX","change":"+X.X%"}],"signal":"up|flat|down"}`}]
+{"summary":"2-3 sentence factual analysis of what the data pattern shows","months":[{"label":"${m1}","value":"${m.fmt==='$'?'$':''}XXXX","mom":"+X.X%","yoy":"+X.X%"},{"label":"${m2}","value":"${m.fmt==='$'?'$':''}XXXX","mom":"+X.X%","yoy":"+X.X%"},{"label":"${m3}","value":"${m.fmt==='$'?'$':''}XXXX","mom":"+X.X%","yoy":"+X.X%"}],"signal":"up|flat|down"}
+MoM = projected month vs previous projected month (or current value for first month). YoY = projected month vs same month prior year from historical data provided.`}]
       })
     });
    var data=await resp.json();
@@ -1356,12 +1357,19 @@ var text=data.content.filter(b=>b.type==='text').map(b=>b.text).join('');
     out.className='ai-output';
     out.innerHTML=`
       <div style="margin-bottom:12px;color:var(--muted-light);line-height:1.65;font-size:0.78rem;">${parsed.summary}</div>
-      ${parsed.months.map(mo=>`
-        <div class="forecast-row">
-          <div class="fr-month">${mo.label}</div>
-          <div class="fr-val">${mo.value}</div>
-          <div class="fr-chg" style="color:${mo.change&&mo.change.startsWith('-')?'var(--danger)':'var(--success)'};">${mo.change}</div>
-        </div>`).join('')}
+${parsed.months.map(mo=>`
+  <div class="forecast-row">
+    <div class="fr-month">${mo.label}</div>
+    <div class="fr-val">${mo.value}</div>
+    <div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">
+      <div class="fr-chg" style="color:${mo.mom&&mo.mom.startsWith('-')?'var(--danger)':'var(--success)'};">
+        ${mo.mom} <span style="font-size:0.6rem;opacity:0.6;">MoM</span>
+      </div>
+      <div class="fr-chg" style="color:${mo.yoy&&mo.yoy.startsWith('-')?'var(--danger)':'var(--success)'};">
+        ${mo.yoy} <span style="font-size:0.6rem;opacity:0.6;">YoY</span>
+      </div>
+    </div>
+  </div>`).join('')}
       <div class="conf-bar-wrap">
         <div class="conf-bar-top"><span>Confidence</span><span>85%</span></div>
         <div class="conf-track"><div class="conf-fill" style="width:85%;"></div></div>
