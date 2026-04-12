@@ -1353,8 +1353,14 @@ MoM = projected month vs previous projected month (or current value for first mo
 console.log('API response:', JSON.stringify(data));
 if(!data.content) throw new Error('API Error: '+(data.error?.message||JSON.stringify(data)));
 var text=data.content.filter(b=>b.type==='text').map(b=>b.text).join('');
-    var parsed=JSON.parse(text.replace(/```json|```/g,'').trim());
-    out.className='ai-output';
+    let cleanText = text.replace(/```json|```/g,'').trim();
+let parsed;
+try {
+  parsed = JSON.parse(cleanText);
+} catch(e) {
+  throw new Error('JSON parse error: ' + cleanText.substring(0, 200));
+}
+     out.className='ai-output';
     out.innerHTML=`
       <div style="margin-bottom:12px;color:var(--muted-light);line-height:1.65;font-size:0.78rem;">${parsed.summary}</div>
 ${parsed.months.map(mo=>`
