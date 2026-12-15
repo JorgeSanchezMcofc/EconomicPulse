@@ -114,7 +114,11 @@ section.blk{padding:56px 0;border-bottom:1px solid var(--line);scroll-margin-top
 /* forecast */
 .fc{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}
 .fcl{fill:none;stroke:var(--lime);stroke-width:2.5;stroke-dasharray:6 5}.fcb{fill:var(--lime);fill-opacity:.12}
-.fcpts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.fcrow{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.fch{display:flex;flex-direction:column;gap:2px}
+.aiw{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.aio[hidden]{display:none}
+.fcpts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .fcpts div{background:var(--navy2);border:1px solid var(--line);border-radius:10px;padding:12px}
 .fcpts b{display:block;font-family:var(--fd);font-size:26px;color:var(--white)}.fcpts span{font-size:12px;color:var(--muted)}
 .ai{display:flex;flex-direction:column;gap:12px}
@@ -186,7 +190,7 @@ footer a{color:var(--lime);text-decoration:none}
 <main>
 <div class="wrap hero">
   <div><div class="kick">McAllen · month by month</div><h2>How the local<br>economy is <span>moving.</span></h2>
-  <p>Sixteen indicators from public sources, read live from the Chamber's data sheet. Pick any indicator, drag across the charts, compare years and see what the next three months look like.</p></div>
+  <p>Sixteen indicators from public sources, read live from the Chamber's data sheet. Pick any indicator to see its history and the next 90 days, drag across the charts and compare years.</p></div>
   <div class="kpis">
     <div class="kpi"><b id="k-month">—</b><span>Latest data</span></div>
     <div class="kpi"><b id="k-ind">16</b><span>Indicators</span></div>
@@ -196,7 +200,7 @@ footer a{color:var(--lime);text-decoration:none}
 </div>
 
 <nav class="tabs" aria-label="Sections"><div class="wrap">
-  <a href="#explore" class="on">Explore</a><a href="#yoy">Year vs Year</a><a href="#next">Next 90 Days</a><a href="#season">Seasonality</a><a href="#sectors">Sectors</a><a href="#links">Connections</a>
+  <a href="#explore" class="on">Explore</a><a href="#yoy">Year vs Year</a><a href="#season">Seasonality</a><a href="#sectors">Sectors</a><a href="#links">Connections</a>
 </div></nav>
 
 <section class="blk" id="explore"><div class="wrap">
@@ -205,7 +209,8 @@ footer a{color:var(--lime);text-decoration:none}
   <div class="ex"><div class="wall" id="wall"></div>
     <div class="panel"><div class="top"><div><div class="nm" id="m-name"></div><div class="big"><span id="m-val"></span><b id="m-yoy"></b></div><div class="sub" id="m-sub"></div></div>
       <div class="seg" id="range" role="group" aria-label="Time range"><button data-r="24">2Y</button><button data-r="60" class="on">5Y</button><button data-r="0">All</button></div></div>
-      <div class="chart" id="c-main"></div><div class="tip" id="t-main" hidden></div></div>
+      <div class="chart" id="c-main"></div><div class="tip" id="t-main" hidden></div>
+      <div class="fcrow"><div class="fch"><span class="nm">Next 90 days</span><span class="sub">Dashed line after today: projection from each month's seasonal pattern and the 12-month trend. The band shows how far off this method has been before.</span></div><div class="fcpts" id="f-pts"></div><div class="aiw"><button class="btn" id="ai-btn">Explain the next 90 days</button><span class="sub">An AI reading of the data, not an official forecast.</span></div><div class="aio" id="ai-out" hidden></div></div></div>
   </div>
 </div></section>
 
@@ -213,13 +218,6 @@ footer a{color:var(--lime);text-decoration:none}
   <div class="bh"><div><h3>Year vs year</h3><p>Each line is one year, January to December. This year in lime, last year in blue. Hover a month to compare every year at once.</p></div><div class="nm" id="y-name"></div></div>
   <div class="panel yy"><div class="chart" id="c-yoy"></div><div class="tip" id="t-yoy" hidden></div>
     <div class="legend" id="y-leg"></div></div>
-</div></section>
-
-<section class="blk" id="next"><div class="wrap">
-  <div class="bh"><div><h3>Next 90 days</h3><p>A statistical projection built from each month's seasonal pattern and the trend of the last twelve months. The shaded band shows how far off this method has been in the past.</p></div><div class="nm" id="f-name"></div></div>
-  <div class="fc"><div class="panel"><div class="chart" id="c-fc" style="height:340px"></div><div class="tip" id="t-fc" hidden></div><div class="fcpts" id="f-pts"></div></div>
-    <div class="panel ai"><h4>Ask for the outlook</h4><p class="note">An AI analyst reads this indicator's last twelve months, its seasonal pattern and the projection, then explains what to watch. It is a reading of the data, not an official forecast.</p>
-      <button class="btn" id="ai-btn">Generate outlook</button><div class="aio" id="ai-out">Pick an indicator above, then generate an outlook.</div></div></div>
 </div></section>
 
 <section class="blk" id="season"><div class="wrap">
@@ -322,18 +320,18 @@ function wall(){var el=document.getElementById('wall');el.innerHTML='';IND.filte
  b.setAttribute('aria-label',d.name+', '+fmt(s.v,d.fmt)+(s.txt?', '+s.txt+' vs a year earlier':''));
  b.innerHTML='<span class="tn">'+d.name+'</span><span class="tv">'+fmt(s.v,d.fmt,true)+'</span><span class="tb '+(s.good==null?'':s.good?'g':'r')+'">'+(s.txt||'—')+'</span><svg aria-hidden="true"></svg>';
  b.onclick=function(){select(d.k)};el.appendChild(b);spark(b.querySelector('svg'),S.data.series[d.k].slice(Math.max(0,s.last-23),s.last+1),s.good);});}
-function select(k,noScroll){S.sel=k;wall();main(true);yoy();fc();heat();document.getElementById('ai-out').textContent='Generate an outlook for '+byK[k].name+'.';}
+function select(k,noScroll){S.sel=k;wall();main(true);yoy();fc();heat();var ao=document.getElementById('ai-out');ao.hidden=true;ao.textContent='';var ab=document.getElementById('ai-btn');ab.textContent='Explain the next 90 days';}
 
 function main(anim){var d=byK[S.sel],s=st(d),el=document.getElementById('c-main'),tip=document.getElementById('t-main');
  document.querySelectorAll('#range button').forEach(function(b){b.classList.toggle('on',+b.dataset.r===S.range)});
  document.getElementById('m-name').textContent=d.name;document.getElementById('m-val').textContent=fmt(s.v,d.fmt);
  var y=document.getElementById('m-yoy');y.textContent=s.txt?s.txt+' vs a year ago':'';y.className=s.good==null?'':s.good?'g':'r';
- document.getElementById('m-sub').textContent='Latest: '+s.month+' · dashed line is the 12-month average';
- var vals=S.data.series[d.k],start=S.range?Math.max(0,s.last-S.range+1):0,pts=[];for(var i=start;i<=s.last;i++)if(vals[i]!=null)pts.push({t:dt(i),v:vals[i],i:i});
+ document.getElementById('m-sub').textContent='Latest: '+s.month+' · thin dashes: 12-month average · thick dashes: next 90 days';
+ FC=project(d);var vals=S.data.series[d.k],start=S.range?Math.max(0,s.last-S.range+1):0,pts=[];for(var i=start;i<=s.last;i++)if(vals[i]!=null)pts.push({t:dt(i),v:vals[i],i:i});
  var avg=pts.map(function(p,k){var w=pts.slice(Math.max(0,k-11),k+1);return w.length<12?null:{t:p.t,v:d3.mean(w,function(q){return q.v})}}).filter(Boolean);
  var F=frame(el,{t:16,r:16,b:28,l:58}),svg=F.svg,W=F.W,H=F.H,m=F.m;
  svg.attr('role','img').attr('aria-label',d.name+' from '+S.data.months[start]+' to '+s.month+'. Latest '+fmt(s.v,d.fmt)+'.');
- var x=d3.scaleTime().domain(d3.extent(pts,function(p){return p.t})).range([m.l,W-m.r]);var e=d3.extent(pts,function(p){return p.v}),pad=(e[1]-e[0])*.12||1;
+ var x=d3.scaleTime().domain([pts[0].t,FC.pts[2].t]).range([m.l,W-m.r]);var e=d3.extent(pts.map(function(p){return p.v}).concat(FC.pts.map(function(p){return p.lo}),FC.pts.map(function(p){return p.hi}))),pad=(e[1]-e[0])*.1||1;
  var yS=d3.scaleLinear().domain([e[0]-pad,e[1]+pad]).nice().range([H-m.b,m.t]);
  var gid='g'+Math.random().toString(36).slice(2,7),gr=svg.append('defs').append('linearGradient').attr('id',gid).attr('x1',0).attr('x2',0).attr('y1',0).attr('y2',1);
  gr.append('stop').attr('offset','0%').attr('stop-color','#d4e840').attr('stop-opacity',.28);gr.append('stop').attr('offset','100%').attr('stop-color','#d4e840').attr('stop-opacity',0);
@@ -343,10 +341,17 @@ function main(anim){var d=byK[S.sel],s=st(d),el=document.getElementById('c-main'
  svg.append('path').datum(pts).attr('fill','url(#'+gid+')').attr('d',d3.area().x(function(p){return x(p.t)}).y0(H-m.b).y1(function(p){return yS(p.v)}).curve(d3.curveMonotoneX));
  if(avg.length>1)svg.append('path').datum(avg).attr('class','avg').attr('d',line(x,yS));
  var ln=svg.append('path').datum(pts).attr('class','ln').attr('d',line(x,yS));if(anim)draw(ln);
- var lp=pts[pts.length-1];svg.append('circle').attr('class','ring').attr('cx',x(lp.t)).attr('cy',yS(lp.v)).attr('r',5);svg.append('circle').attr('class','dot').attr('cx',x(lp.t)).attr('cy',yS(lp.v)).attr('r',4.5);
+ var lp=pts[pts.length-1],fp=[{t:lp.t,v:lp.v,lo:lp.v,hi:lp.v}].concat(FC.pts);
+ svg.append('rect').attr('x',x(lp.t)).attr('y',m.t).attr('width',W-m.r-x(lp.t)).attr('height',H-m.t-m.b).attr('fill','#d4e840').attr('fill-opacity',.05);
+ svg.append('text').attr('class','lg').attr('x',x(lp.t)-6).attr('y',m.t+12).attr('text-anchor','end').text('NEXT 90 DAYS →');
+ svg.append('path').datum(fp).attr('class','fcb').attr('d',d3.area().x(function(p){return x(p.t)}).y0(function(p){return yS(p.lo)}).y1(function(p){return yS(p.hi)}).curve(d3.curveMonotoneX));
+ svg.append('path').datum(fp).attr('class','fcl').attr('d',line(x,yS));
+ FC.pts.forEach(function(p){svg.append('circle').attr('cx',x(p.t)).attr('cy',yS(p.v)).attr('r',3.5).attr('fill','#08072B').attr('stroke','#d4e840').attr('stroke-width',2)});
+ svg.append('circle').attr('class','ring').attr('cx',x(lp.t)).attr('cy',yS(lp.v)).attr('r',5);svg.append('circle').attr('class','dot').attr('cx',x(lp.t)).attr('cy',yS(lp.v)).attr('r',4.5);
  var cr=svg.append('line').attr('class','cross').attr('y1',m.t).attr('y2',H-m.b).style('opacity',0),hd=svg.append('circle').attr('class','hdot').attr('r',5).style('opacity',0),bis=d3.bisector(function(p){return p.t}).center;
  svg.append('rect').attr('x',m.l).attr('y',m.t).attr('width',W-m.l-m.r).attr('height',H-m.t-m.b).attr('fill','transparent')
- .on('pointermove pointerdown',function(ev){var p=pts[bis(pts,x.invert(d3.pointer(ev,svg.node())[0]))];if(!p)return;cr.attr('x1',x(p.t)).attr('x2',x(p.t)).style('opacity',1);hd.attr('cx',x(p.t)).attr('cy',yS(p.v)).style('opacity',1);
+ .on('pointermove pointerdown',function(ev){var ap=pts.concat(FC.pts.map(function(q){return{t:q.t,v:q.v,f:q}}));var p=ap[bis(ap,x.invert(d3.pointer(ev,svg.node())[0]))];if(!p)return;cr.attr('x1',x(p.t)).attr('x2',x(p.t)).style('opacity',1);hd.attr('cx',x(p.t)).attr('cy',yS(p.v)).style('opacity',1);
+  if(p.f){tipAt(tip,el,x(p.t),yS(p.v),'<b>'+p.f.m+' · projected</b><strong>'+fmt(p.v,d.fmt)+'</strong><em>Range '+fmt(p.f.lo,d.fmt,true)+' to '+fmt(p.f.hi,d.fmt,true)+'</em>',W,H);return;}
   var yy=yoyAt(d,p.i);tipAt(tip,el,x(p.t),yS(p.v),'<b>'+S.data.months[p.i]+'</b><strong>'+fmt(p.v,d.fmt)+'</strong>'+(yy!=null?'<em>'+yoyTxt(d,yy)+' vs a year earlier</em>':''),W,H);})
  .on('pointerleave',function(){cr.style('opacity',0);hd.style('opacity',0);tip.hidden=true});}
 
@@ -381,35 +386,16 @@ function project(d){var vals=S.data.series[d.k],s=st(d),L=s.last;
  var errs=[];for(var i=Math.max(24,L-48);i<=L-3;i++){var rr=ratioAt(i);if(!rr)continue;for(var hh=1;hh<=3;hh++){var b=vals[i+hh-12],act=vals[i+hh];if(b==null||act==null)continue;var pr=d.fmt==='%'?b+(vals[i]-vals[i-12]):b*rr;errs.push(Math.abs(pr-act)/(d.fmt==='%'?1:Math.abs(act)));}}
  var e=errs.length?d3.quantile(errs.sort(d3.ascending),.8):0.1;
  var k0=S.data.t[L];return{pts:out.map(function(v,i){var k=k0+i+1;return{t:new Date(Math.floor(k/12),k%12,1),v:v,lo:d.fmt==='%'?v-e:v*(1-e),hi:d.fmt==='%'?v+e:v*(1+e),m:MON[k%12]+' '+Math.floor(k/12)}}),err:e,ratio:r};}
-function fc(){var d=byK[S.sel],s=st(d),el=document.getElementById('c-fc'),tip=document.getElementById('t-fc');document.getElementById('f-name').textContent=d.name;
- FC=project(d);var vals=S.data.series[d.k],hist=[];for(var i=Math.max(0,s.last-23);i<=s.last;i++)if(vals[i]!=null)hist.push({t:dt(i),v:vals[i],m:S.data.months[i]});
- var F=frame(el,{t:16,r:16,b:28,l:58}),svg=F.svg,W=F.W,H=F.H,m=F.m,lp=hist[hist.length-1];
- var fpts=[{t:lp.t,v:lp.v,lo:lp.v,hi:lp.v}].concat(FC.pts);
- var x=d3.scaleTime().domain([hist[0].t,FC.pts[2].t]).range([m.l,W-m.r]);var e=d3.extent(hist.map(function(p){return p.v}).concat(FC.pts.map(function(p){return p.lo}),FC.pts.map(function(p){return p.hi}))),pad=(e[1]-e[0])*.1||1;
- var yS=d3.scaleLinear().domain([e[0]-pad,e[1]+pad]).nice().range([H-m.b,m.t]);
- svg.append('g').attr('class','grid').attr('transform','translate('+m.l+',0)').call(d3.axisLeft(yS).ticks(5).tickSize(-(W-m.l-m.r)).tickFormat(function(v){return fmt(v,d.fmt,true)}));
- svg.append('g').attr('class','xa').attr('transform','translate(0,'+(H-m.b)+')').call(d3.axisBottom(x).ticks(W<500?4:7).tickSizeOuter(0));
- svg.append('rect').attr('x',x(lp.t)).attr('y',m.t).attr('width',W-m.r-x(lp.t)).attr('height',H-m.t-m.b).attr('fill','#d4e840').attr('fill-opacity',.04);
- svg.append('path').datum(fpts).attr('class','fcb').attr('d',d3.area().x(function(p){return x(p.t)}).y0(function(p){return yS(p.lo)}).y1(function(p){return yS(p.hi)}).curve(d3.curveMonotoneX));
- draw(svg.append('path').datum(hist).attr('class','ln').attr('d',line(x,yS)));
- svg.append('path').datum(fpts).attr('class','fcl').attr('d',line(x,yS));
- FC.pts.forEach(function(p){svg.append('circle').attr('cx',x(p.t)).attr('cy',yS(p.v)).attr('r',4).attr('fill','#08072B').attr('stroke','#d4e840').attr('stroke-width',2)});
- var allp=hist.map(function(p){return{t:p.t,v:p.v,m:p.m,f:false}}).concat(FC.pts.map(function(p){return{t:p.t,v:p.v,m:p.m,f:true,lo:p.lo,hi:p.hi}})),bis=d3.bisector(function(p){return p.t}).center;
- var cr=svg.append('line').attr('class','cross').attr('y1',m.t).attr('y2',H-m.b).style('opacity',0);
- svg.append('rect').attr('x',m.l).attr('y',m.t).attr('width',W-m.l-m.r).attr('height',H-m.t-m.b).attr('fill','transparent')
- .on('pointermove pointerdown',function(ev){var p=allp[bis(allp,x.invert(d3.pointer(ev,svg.node())[0]))];cr.attr('x1',x(p.t)).attr('x2',x(p.t)).style('opacity',1);
-  tipAt(tip,el,x(p.t),yS(p.v),'<b>'+p.m+(p.f?' · projected':'')+'</b><strong>'+fmt(p.v,d.fmt)+'</strong>'+(p.f?'<em>Range '+fmt(p.lo,d.fmt,true)+' to '+fmt(p.hi,d.fmt,true)+'</em>':''),W,H)})
- .on('pointerleave',function(){cr.style('opacity',0);tip.hidden=true});
- document.getElementById('f-pts').innerHTML=FC.pts.map(function(p){return '<div><span>'+p.m+'</span><b>'+fmt(p.v,d.fmt,true)+'</b><span>'+fmt(p.lo,d.fmt,true)+' to '+fmt(p.hi,d.fmt,true)+'</span></div>'}).join('');}
+function fc(){if(!FC)return;var d=byK[S.sel];document.getElementById('f-pts').innerHTML=FC.pts.map(function(p){return '<div><span>'+p.m+'</span><b>'+fmt(p.v,d.fmt,true)+'</b><span>'+fmt(p.lo,d.fmt,true)+' to '+fmt(p.hi,d.fmt,true)+'</span></div>'}).join('');}
 document.getElementById('ai-btn').onclick=function(){var d=byK[S.sel],s=st(d),btn=this,out=document.getElementById('ai-out');if(!FC)return;
- btn.disabled=true;btn.textContent='Reading the data…';out.className='aio wait';out.textContent='Analyzing '+d.name+'…';
+ btn.disabled=true;btn.textContent='Reading the data…';out.hidden=false;out.className='aio wait';out.textContent='Analyzing '+d.name+'…';
  var vals=S.data.series[d.k],ttm=[];for(var i=Math.max(0,s.last-11);i<=s.last;i++)if(vals[i]!=null)ttm.push(S.data.months[i]+': '+fmt(vals[i],d.fmt));
  var sea=seasonIdx(d).map(function(v,i){return MON[i]+' '+(v==null?'n/a':v.toFixed(2))}).join(', ');
  var prompt='You are an economic analyst for the McAllen Chamber of Commerce in McAllen, Texas, on the U.S.-Mexico border. Write a short, plain-English outlook for local business owners about this indicator. No headings, no bullet symbols, no em dashes. Three short paragraphs: what the latest numbers say, what the next three months likely look like and why, and one thing to watch. Do not invent facts beyond the data.\n\nIndicator: '+d.name+'\nLatest ('+s.month+'): '+fmt(s.v,d.fmt)+'\nChange vs a year earlier: '+(s.txt||'n/a')+'\nLast 12 months: '+ttm.join('; ')+'\nSeasonal index by month (1.00 = average): '+sea+'\nStatistical projection: '+FC.pts.map(function(p){return p.m+' '+fmt(p.v,d.fmt)+' (range '+fmt(p.lo,d.fmt)+' to '+fmt(p.hi,d.fmt)+')'}).join('; ');
  fetch('/api/forecast',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:600,messages:[{role:'user',content:prompt}]})})
  .then(function(r){return r.json()}).then(function(j){var t=(j&&j.content||[]).filter(function(c){return c.type==='text'}).map(function(c){return c.text}).join('\n\n');if(!t)throw 0;out.className='aio';out.textContent=t.trim();})
  .catch(function(){out.className='aio';out.textContent='The outlook could not be generated right now. Please try again in a minute.';})
- .finally(function(){btn.disabled=false;btn.textContent='Generate again';});};
+ .finally(function(){btn.disabled=false;btn.textContent='Explain again';});};
 
 /* ---------- seasonality ---------- */
 function seasonIdx(d){var vals=S.data.series[d.k],bm=d3.range(12).map(function(){return[]}),all=[];vals.forEach(function(v,i){if(v==null)return;var mi=S.data.t[i]%12;bm[mi].push(v);all.push(v)});
