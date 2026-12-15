@@ -407,7 +407,7 @@ document.getElementById('ai-btn').onclick=function(){var d=byK[S.sel],s=st(d),bt
  var sea=seasonIdx(d).map(function(v,i){return MON[i]+' '+(v==null?'n/a':v.toFixed(2))}).join(', ');
  var prompt='You are an economic analyst for the McAllen Chamber of Commerce in McAllen, Texas, on the U.S.-Mexico border. Write a short, plain-English outlook for local business owners about this indicator. No headings, no bullet symbols, no em dashes. Three short paragraphs: what the latest numbers say, what the next three months likely look like and why, and one thing to watch. Do not invent facts beyond the data.\n\nIndicator: '+d.name+'\nLatest ('+s.month+'): '+fmt(s.v,d.fmt)+'\nChange vs a year earlier: '+(s.txt||'n/a')+'\nLast 12 months: '+ttm.join('; ')+'\nSeasonal index by month (1.00 = average): '+sea+'\nStatistical projection: '+FC.pts.map(function(p){return p.m+' '+fmt(p.v,d.fmt)+' (range '+fmt(p.lo,d.fmt)+' to '+fmt(p.hi,d.fmt)+')'}).join('; ');
  fetch('/api/forecast',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:600,messages:[{role:'user',content:prompt}]})})
- .then(function(r){return r.json()}).then(function(j){var t=j&&j.content&&j.content[0]&&j.content[0].text;if(!t)throw 0;out.className='aio';out.textContent=t.trim();})
+ .then(function(r){return r.json()}).then(function(j){var t=(j&&j.content||[]).filter(function(c){return c.type==='text'}).map(function(c){return c.text}).join('\n\n');if(!t)throw 0;out.className='aio';out.textContent=t.trim();})
  .catch(function(){out.className='aio';out.textContent='The outlook could not be generated right now. Please try again in a minute.';})
  .finally(function(){btn.disabled=false;btn.textContent='Generate again';});};
 
