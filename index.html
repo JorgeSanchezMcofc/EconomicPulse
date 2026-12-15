@@ -69,7 +69,9 @@ section.blk{padding:56px 0;border-bottom:1px solid var(--line);scroll-margin-top
 .chips button{background:none;border:1px solid var(--line2);color:var(--muted2);font-size:14px;font-weight:500;padding:8px 15px;border-radius:100px;transition:all .2s}
 .chips button:hover{border-color:var(--muted)}.chips button.on{background:var(--lime);border-color:var(--lime);color:var(--navy)}
 .ex{display:grid;grid-template-columns:minmax(300px,410px) 1fr;gap:18px}
-.wall{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;max-height:600px;overflow:auto;padding-right:4px}
+.wallbox{position:relative;min-height:0}
+.wall{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;overflow:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:#2a2960 transparent}
+.wallbox::after{content:"";position:absolute;left:0;right:6px;bottom:0;height:36px;pointer-events:none;background:linear-gradient(transparent,var(--navy));border-radius:0 0 10px 10px}
 .tile{position:relative;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 12px 38px;display:flex;flex-direction:column;gap:2px;transition:border-color .2s,transform .2s;animation:tin .45s both}
 @keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .tile:hover{transform:translateY(-2px);border-color:var(--line2)}.tile.on{border-color:var(--lime);background:#17163f}
@@ -175,7 +177,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 footer a{color:var(--lime);text-decoration:none}
 
 @media(max-width:1000px){.hero,.fc,.corr{grid-template-columns:1fr}.sectors{grid-template-columns:1fr 1fr}.ex{grid-template-columns:1fr}
- .wall{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:160px;overflow-x:auto;max-height:none;padding-bottom:6px}}
+ .wall{position:static;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:160px;overflow-x:auto;padding-bottom:6px}.wallbox::after{display:none}}
 @media(max-width:640px){.wrap{padding:0 16px}.sectors{grid-template-columns:1fr}.chart{height:290px}.kpis{grid-template-columns:1fr 1fr}.kpi.mom{grid-column:span 2}
  .bh h3{font-size:32px}.panel{padding:16px 14px}.brand img{height:26px}.brand h1{font-size:18px}.cm .c{width:28px;height:28px;font-size:8px}.cm .h{height:80px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
@@ -206,7 +208,7 @@ footer a{color:var(--lime);text-decoration:none}
 <section class="blk" id="explore"><div class="wrap">
   <div class="bh"><div><h3>Explore the indicators</h3><p>Every card shows the latest month, the change against the same month a year ago, and the last 24 months. Pick one to open it.</p></div></div>
   <div class="chips" id="cats" role="tablist" aria-label="Filter by sector"></div>
-  <div class="ex"><div class="wall" id="wall"></div>
+  <div class="ex"><div class="wallbox"><div class="wall" id="wall"></div></div>
     <div class="panel"><div class="top"><div><div class="nm" id="m-name"></div><div class="big"><span id="m-val"></span><b id="m-yoy"></b></div><div class="sub" id="m-sub"></div></div>
       <div class="seg" id="range" role="group" aria-label="Time range"><button data-r="24">2Y</button><button data-r="60" class="on">5Y</button><button data-r="0">All</button></div></div>
       <div class="chart" id="c-main"></div><div class="tip" id="t-main" hidden></div>
